@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="An educational Vigenere cipher encryption, decryption and cryptanalysis project.">
+<title>Vigenère Cipher Security Lab</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--text:#edf3ff;--muted:#aab8ce;--accent:#67e8c1;--blue:#85b7ff;--line:#2b3b55;--danger:#ff9b9b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(145deg,#0b1220,#101c30 55%,#0b1220);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0b1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{max-width:1120px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--accent)}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:var(--muted);text-decoration:none;font-size:.9rem}nav a:hover{color:var(--accent)}
+main{max-width:1120px;margin:auto;padding:34px 22px 70px}.hero{padding:46px 0 32px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-size:.78rem;font-weight:800}.hero h1{font-size:clamp(2.2rem,5vw,4.1rem);line-height:1.08;margin:12px 0}.hero p{color:var(--muted);max-width:670px}.hero-art{border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 50% 40%,#24445a,#15233a 60%,#101a2b);padding:25px;text-align:center;min-height:220px;display:grid;place-items:center}.cipher-wheel{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:7px;color:var(--accent);font-weight:900;text-shadow:0 0 25px #67e8c155}.hero-art small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:linear-gradient(160deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 12px 32px #0002}.card h2,.card h3{margin-top:0}.muted{color:var(--muted)}.section-title{margin:52px 0 12px;font-size:1.8rem}.tag{display:inline-block;border:1px solid #37675e;color:var(--accent);border-radius:999px;padding:4px 10px;font-size:.78rem}
+label{display:block;font-weight:700;margin:12px 0 6px}textarea,input{width:100%;background:#0a1322;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;outline:none}textarea:focus,input:focus{border-color:var(--accent)}textarea{min-height:118px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;background:var(--accent);color:#082019}.btn.secondary{background:#253752;color:var(--text);border:1px solid var(--line)}.btn:hover{filter:brightness(1.08)}.result{background:#08111e;border:1px dashed #42617d;border-radius:10px;padding:14px;min-height:56px;overflow-wrap:anywhere;white-space:pre-wrap}.notice{padding:12px 14px;border-left:3px solid var(--blue);background:#17263a;border-radius:8px;color:var(--muted)}.formula{font-size:1.1rem;color:var(--accent);font-weight:700;text-align:center;padding:12px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step{background:var(--panel2);padding:14px;border-radius:12px}.step b{color:var(--accent)}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--accent)}code{color:#a9d0ff;background:#0a1322;padding:2px 5px;border-radius:5px}.faq{border-top:1px solid var(--line);padding:12px 0}.faq b{color:var(--blue)}footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);padding:26px}
+@media(max-width:760px){.hero,.grid{grid-template-columns:1fr}.hero{padding-top:25px}.steps{grid-template-columns:1fr}nav{gap:9px}.nav{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">VIGENÈRE <span>SECURITY LAB</span></div><nav>
+<a href="#lab">Cipher Lab</a><a href="#algorithm">Algorithm</a><a href="#attacks">Attacks</a><a href="#defence">Defences</a><a href="#applications">Applications</a>
+</nav></div></header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">Information Security Project</div><h1>Explore the <span style="color:var(--accent)">Vigenère</span> Cipher</h1>
+<p>An interactive educational laboratory for encrypting and decrypting messages, understanding the algorithm, and exploring the weaknesses of a classical polyalphabetic substitution cipher.</p>
+<span class="tag">HTML · CSS · JavaScript</span> <span class="tag">Educational demo</span></div>
+<div class="hero-art"><div><div class="cipher-wheel">A B C<br>↻<br>Z Y X</div><small>POLYALPHABETIC ENCRYPTION</small></div></div>
+</section>
+
+<h2 class="section-title" id="lab">1. Interactive Cipher Lab</h2>
+<div class="grid">
+<section class="card">
+<h3>Encrypt a message</h3><p class="muted">Enter your plaintext and an alphabetic key.</p>
+<label for="plain">Plaintext</label><textarea id="plain" placeholder="Example: ATTACK AT DAWN"></textarea>
+<label for="ekey">Secret key</label><input id="ekey" placeholder="Example: LEMON" autocomplete="off">
+<div class="row" style="margin-top:14px"><button class="btn" id="encrypt">Encrypt message</button><button class="btn secondary" id="clearEnc">Clear</button></div>
+<label>Ciphertext</label><div class="result" id="cipherOut" aria-live="polite">Your encrypted message will appear here.</div>
+<button class="btn secondary" id="copyCipher" style="margin-top:10px">Copy ciphertext</button>
+</section>
+<section class="card">
+<h3>Decrypt a message</h3><p class="muted">Use the same key that was used for encryption.</p>
+<label for="cipher">Ciphertext</label><textarea id="cipher" placeholder="Example: LXFOPV EF RNHR"></textarea>
+<label for="dkey">Secret key</label><input id="dkey" placeholder="Example: LEMON" autocomplete="off">
+<div class="row" style="margin-top:14px"><button class="btn" id="decrypt">Decrypt message</button><button class="btn secondary" id="clearDec">Clear</button></div>
+<label>Recovered plaintext</label><div class="result" id="plainOut" aria-live="polite">Your decrypted message will appear here.</div>
+<button class="btn secondary" id="copyPlain" style="margin-top:10px">Copy plaintext</button>
+</section>
+</div>
+<div class="notice">The tool transforms letters A–Z and preserves spaces, numbers, punctuation and letter case. Use an alphabetic key containing A–Z only. This is a historical cipher demonstration, not a secure way to protect real secrets.</div>
+
+<h2 class="section-title" id="algorithm">2. How the Algorithm Works</h2>
+<section class="card">
+<p>The Vigenère cipher is a <b>polyalphabetic substitution cipher</b>. It uses a repeating keyword to shift each plaintext letter by a different amount. Assign A = 0, B = 1, …, Z = 25.</p>
+<div class="formula">Encryption: Cᵢ = (Pᵢ + Kᵢ) mod 26</div>
+<div class="formula">Decryption: Pᵢ = (Cᵢ − Kᵢ + 26) mod 26</div>
+<div class="steps"><div class="step"><b>Step 1</b><br>Choose plaintext and a secret alphabetic key.</div><div class="step"><b>Step 2</b><br>Repeat the key across the letters of the message.</div><div class="step"><b>Step 3</b><br>Convert letters to numbers and apply modular arithmetic.</div></div>
+<h3>Worked example</h3>
+<p><b>Plaintext:</b> ATTACKATDAWN<br><b>Key:</b> LEMONLEMONLE</p>
+<table><thead><tr><th>Plaintext</th><th>A</th><th>T</th><th>T</th><th>A</th><th>C</th><th>K</th><th>A</th><th>T</th><th>D</th><th>A</th><th>W</th><th>N</th></tr></thead>
+<tbody><tr><th>Key</th><td>L</td><td>E</td><td>M</td><td>O</td><td>N</td><td>L</td><td>E</td><td>M</td><td>O</td><td>N</td><td>L</td><td>E</td></tr>
+<tr><th>Cipher</th><td>L</td><td>X</td><td>F</td><td>O</td><td>P</td><td>V</td><td>E</td><td>F</td><td>R</td><td>N</td><td>H</td><td>R</td></tr></tbody></table>
+<p><b>Result:</b> <code>LXFOPVEFRNHR</code></p>
+</section>
+
+<h2 class="section-title" id="attacks">3. Attacks and Vulnerabilities</h2>
+<div class="grid">
+<section class="card"><h3>Frequency analysis</h3><p>In natural English, some letters (such as E, T and A) occur more often. A repeating Vigenère key creates groups of positions that are encrypted with the same shift. An attacker can estimate the key length, split the ciphertext into groups, and apply frequency analysis to each group.</p></section>
+<section class="card"><h3>Kasiski examination</h3><p>This method looks for repeated sequences in ciphertext. The distances between repeated sequences may share factors related to the key length. The greatest common divisors of these distances can suggest likely key lengths. It is a clue, not a guaranteed result.</p></section>
+<section class="card"><h3>Brute-force attack</h3><p>An attacker tries possible keys. Short keys have a smaller search space and are easier to guess. The repeating-key structure also makes statistical testing useful for ranking candidate decryptions.</p></section>
+<section class="card"><h3>Known-plaintext attack</h3><p>If an attacker knows a plaintext segment and its matching ciphertext, the corresponding key shifts can be calculated using Kᵢ = (Cᵢ − Pᵢ) mod 26. Reuse of the same repeating key can expose further information.</p></section>
+</div>
+<div class="notice">The Vigenère cipher is not considered secure against modern cryptanalysis. Longer repeating keywords do not fix the fundamental weakness if the key repeats and the message is sufficiently long.</div>
+
+<h2 class="section-title" id="defence">4. Countermeasures and Safer Alternatives</h2>
+<section class="card">
+<ul>
+<li><b>Avoid key reuse:</b> Reusing a repeating keyword across messages gives attackers more ciphertext to compare.</li>
+<li><b>Use unpredictable keys:</b> A key should not be a common word, name or dictionary phrase. This makes guessing less straightforward, but does not make repeating-key Vigenère secure.</li>
+<li><b>Limit exposure:</b> Do not use classical Vigenère to protect confidential or valuable information.</li>
+<li><b>Use modern authenticated encryption:</b> For real systems, use a vetted library implementing authenticated encryption such as AES-GCM or ChaCha20-Poly1305, with correct nonce handling and key management.</li>
+<li><b>One-time pad (theoretical comparison):</b> A truly random key as long as the message, used exactly once and kept secret, provides perfect secrecy. These strict conditions are difficult to maintain in practice.</li>
+</ul>
+</section>
+
+<h2 class="section-title" id="applications">5. Historical and Educational Applications</h2>
+<section class="card">
+<ul>
+<li><b>Historical secret communication:</b> Used in earlier centuries to conceal written messages.</li>
+<li><b>Cryptography education:</b> Demonstrates substitution, key repetition, modular arithmetic and classical cryptanalysis.</li>
+<li><b>Algorithm demonstrations:</b> Useful for teaching encryption and decryption concepts in computer science courses.</li>
+</ul>
+<p class="notice">The Vigenère cipher is obsolete for modern data protection. It is not used as a recommended security mechanism in modern banking, messaging or internet protocols.</p>
+</section>
+
+<h2 class="section-title">6. Project Conclusion</h2>
+<section class="card"><p>The Vigenère cipher improves on a simple monoalphabetic substitution cipher by using multiple shifts controlled by a keyword. However, its repeating-key structure creates statistical patterns that can be exploited by attacks such as Kasiski examination and frequency analysis. This project demonstrates both its historical importance and why modern applications require stronger, carefully designed cryptographic algorithms.</p></section>
+
+<h2 class="section-title">7. Viva Preparation</h2>
+<section class="card">
+<div class="faq"><b>Q1. What type of cipher is Vigenère?</b><br>It is a classical polyalphabetic substitution cipher.</div>
+<div class="faq"><b>Q2. What is plaintext?</b><br>The original readable message before encryption.</div>
+<div class="faq"><b>Q3. What is ciphertext?</b><br>The encrypted, transformed message.</div>
+<div class="faq"><b>Q4. What is the role of the key?</b><br>The key determines the shift applied to each plaintext letter.</div>
+<div class="faq"><b>Q5. Why is it called polyalphabetic?</b><br>Because it uses multiple substitution alphabets rather than one fixed substitution.</div>
+<div class="faq"><b>Q6. What does mod 26 mean?</b><br>It keeps the result within the 26-letter alphabet by taking the remainder after division by 26.</div>
+<div class="faq"><b>Q7. What is Kasiski examination?</b><br>A method that uses distances between repeated ciphertext sequences to estimate a repeating key's length.</div>
+<div class="faq"><b>Q8. What is frequency analysis?</b><br>A statistical attack that studies how often letters or letter groups occur.</div>
+<div class="faq"><b>Q9. What is a known-plaintext attack?</b><br>An attack where an adversary knows some original plaintext and its corresponding ciphertext.</div>
+<div class="faq"><b>Q10. Is Vigenère secure today?</b><br>No. Its repeating-key structure can be analyzed with classical cryptanalysis and modern computing.</div>
+<div class="faq"><b>Q11. What is the difference between encryption and encoding?</b><br>Encryption uses a key to protect information; encoding changes representation and is not intended to provide secrecy.</div>
+<div class="faq"><b>Q12. Which modern alternative can protect data?</b><br>Authenticated encryption such as AES-GCM, implemented using a trusted cryptographic library.</div>
+</section>
+</main>
+<footer>Vigenère Cipher Security Lab · Educational Information Security Project</footer>
+<script>
+"use strict";
+function cleanKey(key){return key.toUpperCase().replace(/[^A-Z]/g,"");}
+function transform(input,key,mode){
+  const k=cleanKey(key);
+  if(!k) throw new Error("Please enter a key containing at least one letter (A–Z).");
+  let result="",j=0;
+  for(const ch of input){
+    const code=ch.toUpperCase().charCodeAt(0);
+    if(code>=65&&code<=90){
+      const p=code-65,shift=k.charCodeAt(j%k.length)-65;
+      const value=mode==="encrypt"?(p+shift)%26:(p-shift+26)%26;
+      let out=String.fromCharCode(value+65);
+      if(ch===ch.toLowerCase()) out=out.toLowerCase();
+      result+=out;j++;
+    }else result+=ch;
+  }
+  return result;
+}
+const $=id=>document.getElementById(id);
+$("encrypt").addEventListener("click",()=>{
+ try{$("cipherOut").textContent=transform($("plain").value,$("ekey").value,"encrypt");}
+ catch(e){$("cipherOut").textContent=e.message;}
+});
+$("decrypt").addEventListener("click",()=>{
+ try{$("plainOut").textContent=transform($("cipher").value,$("dkey").value,"decrypt");}
+ catch(e){$("plainOut").textContent=e.message;}
+});
+$("clearEnc").addEventListener("click",()=>{$("plain").value="";$("ekey").value="";$("cipherOut").textContent="Your encrypted message will appear here.";});
+$("clearDec").addEventListener("click",()=>{$("cipher").value="";$("dkey").value="";$("plainOut").textContent="Your decrypted message will appear here.";});
+async function copyResult(id){const value=$(id).textContent;if(!value||value.startsWith("Your "))return;try{await navigator.clipboard.writeText(value);alert("Copied to clipboard.");}catch(e){alert("Clipboard access is unavailable. Please select and copy the result manually.");}}
+$("copyCipher").addEventListener("click",()=>copyResult("cipherOut"));
+$("copyPlain").addEventListener("click",()=>copyResult("plainOut"));
+</script>
+</body></html>
